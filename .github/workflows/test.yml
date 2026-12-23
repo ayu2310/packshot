@@ -1,0 +1,26 @@
+name: test
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  photo:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node test/check.mjs
+      - name: The command from the README
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/a b" && cp docs/samples/shoe.glb "$RUNNER_TEMP/a b/" && cd "$RUNNER_TEMP/a b"
+          npx --yes github:${{ github.repository }} shoe.glb --size 800x600
+          mkdir -p "$GITHUB_WORKSPACE/photo" && cp shoe.png "$GITHUB_WORKSPACE/photo/"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "photo-${{ matrix.os }}", path: photo, if-no-files-found: ignore }
