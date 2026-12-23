@@ -56,10 +56,11 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'applica
 function attempt(exe, mode, left) {
   return new Promise(resolve => {
     const key = randomBytes(12).toString('hex'), home = fs.mkdtempSync(path.join(os.tmpdir(), 'packshot-browser-')); let child, timer, over = false, slow = mode === 'cpu';
+    const unix = process.platform !== 'win32', stop = () => { try { unix ? process.kill(-child.pid, 'SIGKILL') : child.kill(); } catch { child.kill(); } }; // on Mac and Linux the browser's helpers are stopped with it
     const end = async r => {
       if (over) return; over = true; clearTimeout(timer); srv.closeAllConnections?.(); srv.close();
-      if (child?.pid && child.exitCode === null) { const gone = new Promise(f => child.once('exit', f)); child.kill(); await Promise.race([gone, new Promise(f => setTimeout(f, 3000))]); }
-      for (let n = 0; n < 8; n++) try { fs.rmSync(home, { recursive: true, force: true }); break; } catch { await new Promise(f => setTimeout(f, 250)); } // Windows lets go of the files a moment later
+      if (child?.pid && child.exitCode === null) { const gone = new Promise(f => child.once('exit', f)); stop(); await Promise.race([gone, new Promise(f => setTimeout(f, 3000))]); }
+      for (let n = 0; n < 8; n++) try { fs.rmSync(home, { recursive: true, force: true }); await new Promise(f => setTimeout(f, 60)); if (!fs.existsSync(home)) break; } catch { await new Promise(f => setTimeout(f, 250)); } // Windows lets go of the files a moment later
       resolve(r);
     };
     const alive = () => { clearTimeout(timer); timer = setTimeout(() => end({ error: 'the browser stopped answering' }), slow ? 300e3 : 90e3); };
@@ -83,7 +84,7 @@ function attempt(exe, mode, left) {
       const args = ['--headless=new', `--user-data-dir=${home}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-background-networking', '--disable-sync', '--disable-component-update', '--disable-breakpad', '--mute-audio', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'];
       if (process.platform === 'linux') args.push('--enable-unsafe-webgpu', '--disable-dev-shm-usage', ...(mode === 'gpu' ? ['--enable-features=Vulkan'] : []), ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []));
       if (mode === 'cpu') args.push('--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', ...(process.platform === 'linux' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--disable-gpu'])); // Linux finds no adapter with --disable-gpu
-      child = spawn(exe, [...args, `http://127.0.0.1:${srv.address().port}/${key}/engine.html#job`], { stdio: 'ignore', windowsHide: true });
+      child = spawn(exe, [...args, `http://127.0.0.1:${srv.address().port}/${key}/engine.html#job`], { stdio: 'ignore', windowsHide: true, detached: unix });
       child.on('error', e => end({ error: `could not start ${exe}: ${e.message}` })); child.on('exit', () => setTimeout(() => end({ error: 'the browser closed early' }), 1500)); alive();
     });
     for (const g of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(g, async () => { await end({ error: 'stopped' }); process.exit(130); });
