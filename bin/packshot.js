@@ -82,7 +82,7 @@ function attempt(exe, mode, left) {
     srv.listen(0, '127.0.0.1', () => {
       const args = ['--headless=new', `--user-data-dir=${home}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-background-networking', '--disable-sync', '--disable-component-update', '--disable-breakpad', '--mute-audio', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'];
       if (process.platform === 'linux') args.push('--enable-unsafe-webgpu', '--disable-dev-shm-usage', ...(mode === 'gpu' ? ['--enable-features=Vulkan'] : []), ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []));
-      if (mode === 'cpu') args.push('--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--disable-gpu');
+      if (mode === 'cpu') args.push('--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', ...(process.platform === 'linux' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--disable-gpu'])); // Linux finds no adapter with --disable-gpu
       child = spawn(exe, [...args, `http://127.0.0.1:${srv.address().port}/${key}/engine.html#job`], { stdio: 'ignore', windowsHide: true });
       child.on('error', e => end({ error: `could not start ${exe}: ${e.message}` })); child.on('exit', () => setTimeout(() => end({ error: 'the browser closed early' }), 1500)); alive();
     });
