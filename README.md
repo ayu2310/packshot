@@ -72,7 +72,7 @@ Link to any model on the web: `https://ayu2310.github.io/packshot/?model=https:/
 - One product on a clean backdrop. No rooms, props or scenes.
 - Glass bends and tints light, but does not throw bright light patterns on the floor.
 - Animated models are photographed in their starting pose.
-- The page needs WebGPU: a current Chrome or Edge, Safari 26, or Firefox on Windows. The command needs Node 18.3+ and Chrome, Edge or Chromium. Tested so far on Windows with Chrome.
+- The page needs WebGPU: a current Chrome or Edge, Safari 26, or Firefox on Windows. The command needs Node 18.3+ and Chrome, Edge or Chromium. Every change is tested on Windows and Linux with Chrome; other browsers are not tested yet.
 
 ## How it works
 
