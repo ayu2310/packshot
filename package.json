@@ -1,0 +1,47 @@
+{
+  "name": "packshot",
+  "version": "0.1.0",
+  "description": "A studio product photo from a 3D model. One command, no Blender, no graphics card.",
+  "type": "module",
+  "bin": {
+    "packshot": "bin/packshot.js"
+  },
+  "files": [
+    "bin",
+    "docs",
+    "!docs/samples",
+    "skills",
+    "THIRD_PARTY.md"
+  ],
+  "engines": {
+    "node": ">=18.3"
+  },
+  "scripts": {
+    "make": "node build.mjs",
+    "test": "node test/check.mjs"
+  },
+  "keywords": [
+    "glb",
+    "gltf",
+    "3d",
+    "product-photography",
+    "product-render",
+    "render",
+    "path-tracing",
+    "webgpu",
+    "turntable",
+    "packshot",
+    "agent-skill"
+  ],
+  "homepage": "https://ayu2310.github.io/packshot/",
+  "repository": { "type": "git", "url": "git+https://github.com/ayu2310/packshot.git" },
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "mp4-muxer": "^5.2.2",
+    "oidn-webgpu": "^0.7.1",
+    "playwright-core": "^1.66.1",
+    "three": "^0.188.0",
+    "three-mesh-bvh": "^0.10.1"
+  }
+}

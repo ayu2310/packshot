@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>packshot: a studio product photo from a 3D model</title>
+<meta name="description" content="Drop a .glb, .stl or .3mf file and get a studio product photo. Real light, real shadows, in your browser. No Blender, no upload.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23191a1c'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23f04a23'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./page.css">
+</head>
+<body>
+<header>
+  <h1>packshot</h1>
+  <p>Drop a 3D model, get a product photo. Your file stays on this device.</p>
+  <a id="repo" href="https://github.com/ayu2310/packshot">Code</a>
+</header>
+<main>
+  <section id="stage" aria-label="Photo">
+    <canvas id="photo" width="1600" height="1200" tabindex="0" role="img" aria-label="Product photo. Drag, or use the arrow keys, to turn the product."></canvas>
+    <div id="bar" hidden><i></i></div>
+    <p id="status" role="status"></p>
+    <p id="credit"></p>
+    <div id="hover" hidden>Let go to photograph it</div>
+  </section>
+  <aside>
+    <label class="pick"><input id="file" type="file" accept=".glb,.gltf,.stl,.3mf,.obj,.ply"><b>Choose a 3D file</b><span>.glb .stl .3mf .obj .ply, or drop it anywhere</span></label>
+    <fieldset id="samples"><legend>Try one</legend></fieldset>
+    <fieldset id="paints" hidden><legend>Product colour</legend></fieldset>
+    <fieldset id="looks"><legend>Backdrop</legend></fieldset>
+    <fieldset id="shapes"><legend>Shape</legend></fieldset>
+    <label class="check"><input id="cut" type="checkbox"> Transparent background, keep the shadow</label>
+    <div id="act">
+      <button id="save" disabled><i></i>Save photo</button>
+      <button id="spin" class="plain" disabled>Save turntable video</button>
+    </div>
+  </aside>
+</main>
+<script type="module" src="./page.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+node_modules/
+out/
+models/
+ref/
+*.log
+# private working notes and helpers
+BRIEF.md
+test/*
+!test/check.mjs
